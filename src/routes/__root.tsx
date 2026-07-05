@@ -77,14 +77,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "RedPDF — Edit PDFs in your browser" },
+      { name: "description", content: "A fast, private PDF editor. Add text, shapes, whiteout, reorder, rotate, and export — all locally in your browser." },
+      { property: "og:title", content: "RedPDF — Edit PDFs in your browser" },
+      { property: "og:description", content: "Add text, shapes, whiteout, reorder pages, and export PDFs. 100% local, no upload." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
