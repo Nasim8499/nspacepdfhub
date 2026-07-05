@@ -219,7 +219,6 @@ export function PageView({
   function onMouseUp() {
     if (!drag) return;
     if (drag.kind === "draw") {
-      const rect = overlayRef.current!.getBoundingClientRect();
       const x1 = Math.min(drag.startX, drag.curX);
       const y1 = Math.min(drag.startY, drag.curY);
       const x2 = Math.max(drag.startX, drag.curX);
