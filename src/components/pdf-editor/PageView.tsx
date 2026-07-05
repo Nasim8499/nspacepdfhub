@@ -246,7 +246,7 @@ export function PageView({
         onSelect(id);
       }
     }
-    void rect;
+    
     setDrag(null);
   }
 
@@ -497,5 +497,3 @@ function Handles({
   );
 }
 
-// Referenced but unused suppression
-declare const rect: unknown;
