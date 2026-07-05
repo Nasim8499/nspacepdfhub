@@ -60,18 +60,12 @@ export function PageThumbnails(props: Props) {
   );
 }
 
-function id(p: PageState) { return `p-${p.originalIndex}-${p.rotation}-${p.annotations.length}-${Math.random().toString(36).slice(2, 6)}`; }
-// stable id: use only originalIndex plus incremental position — but arrayMove needs stable id.
-// Simpler: id based on originalIndex + inserted count would collide if page duplicated. We don't duplicate.
-// Provide truly stable id by referencing object identity through a WeakMap.
 const idMap = new WeakMap<PageState, string>();
-function stableId(p: PageState) {
+function id(p: PageState) {
   let v = idMap.get(p);
   if (!v) { v = `pg-${Math.random().toString(36).slice(2, 10)}`; idMap.set(p, v); }
   return v;
 }
-// override
-(id as any) = stableId;
 
 function Thumb({
   id, pdf, page, index, active, onClick, onRotate, onDelete,
