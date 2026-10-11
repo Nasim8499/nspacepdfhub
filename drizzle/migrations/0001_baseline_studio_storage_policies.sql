@@ -1,0 +1,6 @@
+DO $$ BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Studio private files read') THEN CREATE POLICY "Studio private files read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'studio-documents' AND (storage.foldername(name))[1] = auth.uid()::text); END IF;
+IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Studio private files create') THEN CREATE POLICY "Studio private files create" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'studio-documents' AND (storage.foldername(name))[1] = auth.uid()::text); END IF;
+IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Studio private files update') THEN CREATE POLICY "Studio private files update" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'studio-documents' AND (storage.foldername(name))[1] = auth.uid()::text) WITH CHECK (bucket_id = 'studio-documents' AND (storage.foldername(name))[1] = auth.uid()::text); END IF;
+IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename='objects' AND policyname='Studio private files delete') THEN CREATE POLICY "Studio private files delete" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'studio-documents' AND (storage.foldername(name))[1] = auth.uid()::text); END IF;
+END $$;
