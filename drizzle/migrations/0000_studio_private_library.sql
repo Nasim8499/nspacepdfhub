@@ -1,0 +1,15 @@
+CREATE TABLE public.studio_projects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL DEFAULT auth.uid(), name text NOT NULL, payload jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.studio_projects TO authenticated;
+GRANT ALL ON public.studio_projects TO service_role;
+ALTER TABLE public.studio_projects ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own studio projects" ON public.studio_projects FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE TABLE public.studio_preferences (user_id uuid PRIMARY KEY DEFAULT auth.uid(), payload jsonb NOT NULL DEFAULT '{}'::jsonb);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.studio_preferences TO authenticated;
+GRANT ALL ON public.studio_preferences TO service_role;
+ALTER TABLE public.studio_preferences ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own studio preferences" ON public.studio_preferences FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE TABLE public.studio_ai_blocks (user_id uuid PRIMARY KEY, reason text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.studio_ai_blocks TO authenticated;
+GRANT ALL ON public.studio_ai_blocks TO service_role;
+ALTER TABLE public.studio_ai_blocks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own AI block" ON public.studio_ai_blocks FOR SELECT TO authenticated USING (auth.uid() = user_id);
