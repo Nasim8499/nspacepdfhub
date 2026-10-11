@@ -13,6 +13,7 @@ import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as EditorRouteImport } from './routes/editor'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CapabilitiesRouteImport } from './routes/capabilities'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
@@ -36,6 +37,11 @@ const LibraryRoute = LibraryRouteImport.update({
 const EditorRoute = EditorRouteImport.update({
   id: '/editor',
   path: '/editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CapabilitiesRoute = CapabilitiesRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/capabilities': typeof CapabilitiesRoute
+  '/chat': typeof ChatRoute
   '/editor': typeof EditorRoute
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/capabilities': typeof CapabilitiesRoute
+  '/chat': typeof ChatRoute
   '/editor': typeof EditorRoute
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/capabilities': typeof CapabilitiesRoute
+  '/chat': typeof ChatRoute
   '/editor': typeof EditorRoute
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/capabilities'
+    | '/chat'
     | '/editor'
     | '/library'
     | '/settings'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/capabilities'
+    | '/chat'
     | '/editor'
     | '/library'
     | '/settings'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/capabilities'
+    | '/chat'
     | '/editor'
     | '/library'
     | '/settings'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   CapabilitiesRoute: typeof CapabilitiesRoute
+  ChatRoute: typeof ChatRoute
   EditorRoute: typeof EditorRoute
   LibraryRoute: typeof LibraryRoute
   SettingsRoute: typeof SettingsRoute
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EditorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/capabilities': {
       id: '/capabilities'
       path: '/capabilities'
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   CapabilitiesRoute: CapabilitiesRoute,
+  ChatRoute: ChatRoute,
   EditorRoute: EditorRoute,
   LibraryRoute: LibraryRoute,
   SettingsRoute: SettingsRoute,
