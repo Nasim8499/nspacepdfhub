@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791719182964,
+      "tag": "0000_studio_private_library",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791719204604,
+      "tag": "0001_studio_storage_privacy",
+      "breakpoints": true
+    }
+  ]
+}
