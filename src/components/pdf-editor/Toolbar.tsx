@@ -26,14 +26,14 @@ const tools: { id: Tool; icon: React.ComponentType<{ size?: number }>; label: st
 
 export function Toolbar(p: Props) {
   return (
-    <header className="h-14 bg-toolbar text-toolbar-foreground border-b border-black/40 flex items-center px-3 gap-1 shrink-0">
-      <div className="flex items-center gap-2 pr-3 mr-2 border-r border-white/10">
+    <header className="h-14 bg-toolbar text-toolbar-foreground border-b border-border flex items-center px-3 gap-1 shrink-0">
+      <div className="flex items-center gap-2 pr-3 mr-2 border-r border-border">
         <div className="w-8 h-8 rounded-md bg-primary text-primary-foreground grid place-items-center font-bold text-sm">
           R
         </div>
         <div className="leading-tight">
           <div className="text-sm font-semibold">RedPDF</div>
-          <div className="text-[10px] text-white/50 -mt-0.5">Edit locally</div>
+          <div className="text-[10px] text-muted-foreground -mt-0.5">Edit locally</div>
         </div>
       </div>
 
@@ -41,7 +41,7 @@ export function Toolbar(p: Props) {
         <Upload size={16} /> Open
       </button>
 
-      <div className="w-px h-6 bg-white/10 mx-1" />
+      <div className="w-px h-6 bg-foreground/10 mx-1" />
 
       <div className="flex items-center gap-0.5">
         {tools.map((t) => {
@@ -62,7 +62,7 @@ export function Toolbar(p: Props) {
         })}
       </div>
 
-      <div className="w-px h-6 bg-white/10 mx-1" />
+      <div className="w-px h-6 bg-foreground/10 mx-1" />
 
       <div className="flex items-center gap-1">
         <button
@@ -88,7 +88,7 @@ export function Toolbar(p: Props) {
 
       <div className="ml-auto flex items-center gap-2">
         {p.fileName && (
-          <div className="hidden sm:flex items-center gap-1.5 text-xs text-white/70">
+          <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
             <FileText size={14} />
             <span className="max-w-[220px] truncate">{p.fileName}</span>
           </div>

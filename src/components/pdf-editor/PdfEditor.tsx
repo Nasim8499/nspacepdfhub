@@ -8,7 +8,7 @@ import { Toolbar } from "./Toolbar";
 import { PageThumbnails } from "./PageThumbnails";
 import { PageView } from "./PageView";
 
-export function PdfEditor() {
+export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
   const [pdf, setPdf] = useState<any>(null);
   const [pdfBytes, setPdfBytes] = useState<ArrayBuffer | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -54,6 +54,8 @@ export function PdfEditor() {
       toast.error("Could not open PDF", { description: (err as Error).message });
     }
   }, []);
+
+  useEffect(() => { if (initialFile) void openFile(initialFile); }, [initialFile, openFile]);
 
   function onPickFile() {
     fileInputRef.current?.click();
@@ -128,7 +130,7 @@ export function PdfEditor() {
   const currentPage = pages[current];
 
   return (
-    <div className="h-screen flex flex-col bg-background text-foreground">
+    <div className="h-full min-h-0 flex flex-col bg-background text-foreground">
       <input
         ref={fileInputRef}
         type="file"
@@ -179,18 +181,18 @@ export function PdfEditor() {
                   dragOver
                     ? "border-primary bg-primary/5"
                     : "border-white/20 hover:border-primary hover:bg-white/5"
-                } text-white/90`}
+                } text-foreground/90`}
               >
                 <div className="w-16 h-16 rounded-2xl bg-primary text-primary-foreground grid place-items-center shadow-lg">
                   <UploadCloud size={32} />
                 </div>
                 <div>
                   <div className="text-xl font-semibold">Open a PDF to start editing</div>
-                  <div className="text-sm text-white/60 mt-1">
+                  <div className="text-sm text-muted-foreground mt-1">
                     Drop a file here or click to browse. Everything stays on your device.
                   </div>
                 </div>
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-white/70">
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
                   <Feature label="Edit text" />
                   <Feature label="Add text & shapes" />
                   <Feature label="Whiteout" />
@@ -233,7 +235,7 @@ export function PdfEditor() {
 
 function Feature({ label }: { label: string }) {
   return (
-    <div className="px-2 py-1.5 rounded-md bg-white/5 border border-white/10">{label}</div>
+    <div className="px-2 py-1.5 rounded-md bg-card border border-border">{label}</div>
   );
 }
 

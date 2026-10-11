@@ -364,7 +364,7 @@ export function PageView({
           />
         )}
       </div>
-      <div className="absolute -top-6 left-0 text-xs text-white/70">
+      <div className="absolute -top-6 left-0 text-xs text-muted-foreground">
         Page {pageIndex + 1}
       </div>
     </div>
@@ -487,7 +487,7 @@ function Handles({
       />
       <button
         onClick={(e) => { e.stopPropagation(); onDelete(); }}
-        className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-primary text-white text-xs shadow flex items-center justify-center hover:bg-primary/90"
+        className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-primary text-foreground text-xs shadow flex items-center justify-center hover:bg-primary/90"
         title="Delete"
       >
         ×
