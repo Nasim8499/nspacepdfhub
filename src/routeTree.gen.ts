@@ -9,9 +9,45 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SkillsRouteImport } from './routes/skills'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as EditorRouteImport } from './routes/editor'
+import { Route as CapabilitiesRouteImport } from './routes/capabilities'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiStudioRouteImport } from './routes/api/studio'
 
+const SkillsRoute = SkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorRoute = EditorRouteImport.update({
+  id: '/editor',
+  path: '/editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapabilitiesRoute = CapabilitiesRouteImport.update({
+  id: '/capabilities',
+  path: '/capabilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -25,32 +61,123 @@ const ApiStudioRoute = ApiStudioRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/capabilities': typeof CapabilitiesRoute
+  '/editor': typeof EditorRoute
+  '/library': typeof LibraryRoute
+  '/settings': typeof SettingsRoute
+  '/skills': typeof SkillsRoute
   '/api/studio': typeof ApiStudioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/capabilities': typeof CapabilitiesRoute
+  '/editor': typeof EditorRoute
+  '/library': typeof LibraryRoute
+  '/settings': typeof SettingsRoute
+  '/skills': typeof SkillsRoute
   '/api/studio': typeof ApiStudioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/capabilities': typeof CapabilitiesRoute
+  '/editor': typeof EditorRoute
+  '/library': typeof LibraryRoute
+  '/settings': typeof SettingsRoute
+  '/skills': typeof SkillsRoute
   '/api/studio': typeof ApiStudioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/studio'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/capabilities'
+    | '/editor'
+    | '/library'
+    | '/settings'
+    | '/skills'
+    | '/api/studio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/studio'
-  id: '__root__' | '/' | '/api/studio'
+  to:
+    | '/'
+    | '/auth'
+    | '/capabilities'
+    | '/editor'
+    | '/library'
+    | '/settings'
+    | '/skills'
+    | '/api/studio'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/capabilities'
+    | '/editor'
+    | '/library'
+    | '/settings'
+    | '/skills'
+    | '/api/studio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  CapabilitiesRoute: typeof CapabilitiesRoute
+  EditorRoute: typeof EditorRoute
+  LibraryRoute: typeof LibraryRoute
+  SettingsRoute: typeof SettingsRoute
+  SkillsRoute: typeof SkillsRoute
   ApiStudioRoute: typeof ApiStudioRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/skills': {
+      id: '/skills'
+      path: '/skills'
+      fullPath: '/skills'
+      preLoaderRoute: typeof SkillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor': {
+      id: '/editor'
+      path: '/editor'
+      fullPath: '/editor'
+      preLoaderRoute: typeof EditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities': {
+      id: '/capabilities'
+      path: '/capabilities'
+      fullPath: '/capabilities'
+      preLoaderRoute: typeof CapabilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -70,6 +197,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  CapabilitiesRoute: CapabilitiesRoute,
+  EditorRoute: EditorRoute,
+  LibraryRoute: LibraryRoute,
+  SettingsRoute: SettingsRoute,
+  SkillsRoute: SkillsRoute,
   ApiStudioRoute: ApiStudioRoute,
 }
 export const routeTree = rootRouteImport
