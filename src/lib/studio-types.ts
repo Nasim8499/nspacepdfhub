@@ -5,6 +5,7 @@ export type StudioThread = { id: string; name: string; messages: UIMessage[]; fi
 export type SkillProfile = { id: string; name: string; instruction: string; enabled: boolean; custom?: boolean };
 export type StudioProject = { id: string; name: string; files: StudioFile[]; threads: StudioThread[]; updatedAt: string; saved: boolean };
 export const builtInSkills: SkillProfile[] = [
+  { id: "cloner", name: "Super Cloner", instruction: "Rebuild the attached document element by element: list every section, text block (verbatim), table, logo/image placeholder, colors (hex), fonts, sizes, margins and positions per page, then output a complete editable HTML/CSS reconstruction in a fenced block. Mark anything uncertain. Only clone documents the user is authorized to use; never reproduce official seals or signatures as genuine.", enabled: true },
   { id: "layout", name: "PDF Layout Analysis", instruction: "Analyze visual hierarchy, dimensions, typography, colors and spacing. Cite page numbers and flag uncertainties.", enabled: true },
   { id: "ocr", name: "OCR & Data Extraction", instruction: "Transcribe visible text and extract fields. Label uncertain or unreadable values instead of guessing.", enabled: false },
   { id: "forms", name: "Form Filling", instruction: "Map user-provided data to form fields. Leave unknown fields as editable placeholders.", enabled: false },
