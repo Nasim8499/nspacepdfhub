@@ -149,6 +149,18 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
         canExport={pages.length > 0}
         exporting={exporting}
       />
+      {pdf && (
+        <div className="flex shrink-0 items-center gap-3 border-b bg-background/80 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
+          <span className="flex items-center gap-1.5">
+            {saveState === "saving" ? <Loader2 size={12} className="animate-spin" /> : <Cloud size={12} className={saveState === "error" ? "text-destructive" : "text-success"} />}
+            {saveState === "saving" ? "Saving…" : saveState === "error" ? "Autosave failed — export to keep changes" : savedAt ? `All changes saved on this device · ${savedAt}` : "Autosave on"}
+          </span>
+          <button onClick={() => { void clearSession(); toast.success("Saved draft cleared"); }} className="hover:text-foreground">Discard draft</button>
+          <button onClick={() => setAskOpen((v) => !v)} className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition ${askOpen ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary hover:bg-primary/20"}`}>
+            <MessagesSquare size={13} /> Ask AI
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         {pages.length > 0 && pdf && (
