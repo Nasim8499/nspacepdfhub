@@ -32,7 +32,7 @@ function AuthPage() {
     setBusy(false);
     if (error) return toast.error(error.message);
     if (mode === "up") toast.success("Check your email to confirm your account");
-    else { toast.success("Signed in"); nav({ to: "/chat" }); }
+    else { toast.success("Signed in"); nav({ to: "/chat", search: { id: undefined } }); }
   }
   return (
     <div className="mx-auto max-w-sm px-4 py-12">
