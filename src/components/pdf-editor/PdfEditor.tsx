@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { UploadCloud } from "lucide-react";
+import { UploadCloud, Cloud, Loader2, MessagesSquare } from "lucide-react";
 import { loadPdfjs } from "@/lib/pdf-editor/pdfjs";
 import { exportEditedPdf } from "@/lib/pdf-editor/export";
+import { loadSession, saveSession, clearSession } from "@/lib/pdf-editor/autosave";
 import type { Annotation, PageState, Tool } from "@/lib/pdf-editor/types";
 import { Toolbar } from "./Toolbar";
 import { PageThumbnails } from "./PageThumbnails";
 import { PageView } from "./PageView";
+import { AskPanel } from "./AskPanel";
 
 export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
   const [pdf, setPdf] = useState<any>(null);
@@ -19,6 +21,9 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
   const [selectedAnnId, setSelectedAnnId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const openFile = useCallback(async (file: File) => {
@@ -56,6 +61,34 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
   }, []);
 
   useEffect(() => { if (initialFile) void openFile(initialFile); }, [initialFile, openFile]);
+
+  // Restore autosaved draft when no file was passed in.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || initialFile) return;
+    restored.current = true;
+    loadSession().then(async (s) => {
+      if (!s || pdfBytes) return;
+      const pdfjs = await loadPdfjs();
+      const doc = await pdfjs.getDocument({ data: s.bytes.slice(0) }).promise;
+      setPdf(doc); setPdfBytes(s.bytes); setPages(s.pages); setFileName(s.fileName); setCurrent(Math.min(s.current, s.pages.length - 1));
+      setSavedAt(new Date(s.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      toast.success("Restored your last session", { description: s.fileName });
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFile]);
+
+  // Debounced autosave of bytes + every edit.
+  useEffect(() => {
+    if (!pdfBytes || !fileName) return;
+    setSaveState("saving");
+    const t = setTimeout(() => {
+      saveSession({ fileName, bytes: pdfBytes, pages, current })
+        .then(() => { setSaveState("saved"); setSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })); })
+        .catch(() => setSaveState("error"));
+    }, 600);
+    return () => clearTimeout(t);
+  }, [pdfBytes, fileName, pages, current]);
 
   function onPickFile() {
     fileInputRef.current?.click();
@@ -232,13 +265,23 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
           )}
         </main>
 
-        {currentPage && (
-          <RightPanel
-            page={currentPage}
-            selectedId={selectedAnnId}
-            onChange={(id, patch) => updateAnnotation(id, patch)}
-            onDelete={(id) => deleteAnnotation(id)}
-          />
+        {pdf && askOpen && (
+          <div className="fixed inset-0 z-50 flex md:static md:z-auto">
+            <AskPanel pdf={pdf} fileName={fileName || "document.pdf"} onClose={() => setAskOpen(false)} onJump={(n) => {
+              const idx = pages.findIndex((p) => p.originalIndex === n - 1);
+              if (idx >= 0) { setCurrent(idx); if (window.innerWidth < 768) setAskOpen(false); } else toast.message(`Page ${n} was removed from this edit`);
+            }} />
+          </div>
+        )}
+        {currentPage && !askOpen && (
+          <div className="hidden lg:block">
+            <RightPanel
+              page={currentPage}
+              selectedId={selectedAnnId}
+              onChange={(id, patch) => updateAnnotation(id, patch)}
+              onDelete={(id) => deleteAnnotation(id)}
+            />
+          </div>
         )}
       </div>
     </div>
