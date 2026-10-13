@@ -41,36 +41,69 @@
 :root {
   --radius: 0.9rem;
   /* Liquid-glass light: cool porcelain surfaces, graphite ink, signal-coral accent */
-  --background: oklch(0.975 0.004 250);
+  --background: oklch(1 0 0);
   --foreground: oklch(0.2 0.012 260);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.012 260);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.012 260);
-  --primary: oklch(0.6 0.19 30);
+  --primary: oklch(0.55 0.2 258);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.95 0.006 250);
   --secondary-foreground: oklch(0.25 0.012 260);
   --muted: oklch(0.955 0.005 250);
   --muted-foreground: oklch(0.52 0.015 260);
-  --accent: oklch(0.95 0.025 30);
-  --accent-foreground: oklch(0.42 0.15 30);
+  --accent: oklch(0.96 0.02 258);
+  --accent-foreground: oklch(0.45 0.17 258);
   --destructive: oklch(0.58 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
   --success: oklch(0.62 0.15 155);
   --warning: oklch(0.72 0.15 75);
   --border: oklch(0.91 0.006 250);
   --input: oklch(0.91 0.006 250);
-  --ring: oklch(0.6 0.19 30);
+  --ring: oklch(0.55 0.2 258);
   --glass: oklch(1 0 0 / 0.68);
   --glass-border: oklch(1 0 0 / 0.75);
   --shadow-glass: 0 1px 0 oklch(1 0 0 / 0.8) inset, 0 10px 30px -12px oklch(0.3 0.03 260 / 0.18);
-  --gradient-ambient: radial-gradient(60rem 30rem at 10% -10%, oklch(0.93 0.05 30 / 0.55), transparent 60%), radial-gradient(50rem 30rem at 110% 0%, oklch(0.92 0.04 230 / 0.6), transparent 60%);
+  --gradient-ambient: linear-gradient(180deg, var(--secondary), var(--background) 180px);
   --toolbar: oklch(1 0 0 / 0.75);
   --toolbar-foreground: oklch(0.22 0.012 260);
   --panel: oklch(0.97 0.004 250);
   --workspace: oklch(0.93 0.006 250);
 }
+
+.dark {
+  --background: oklch(0.17 0.006 260);
+  --foreground: oklch(0.96 0.003 260);
+  --card: oklch(0.22 0.008 260);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.7 0.16 258);
+  --primary-foreground: oklch(0.15 0.005 260);
+  --secondary: oklch(0.25 0.008 260);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.72 0.01 260);
+  --accent: oklch(0.28 0.04 258);
+  --accent-foreground: oklch(0.8 0.1 258);
+  --border: oklch(0.32 0.008 260);
+  --input: var(--border);
+  --glass: oklch(0.22 0.008 260 / 0.8);
+  --glass-border: oklch(0.4 0.008 260 / 0.35);
+  --shadow-glass: 0 8px 30px -12px oklch(0 0 0 / 0.4);
+  --toolbar: var(--card);
+  --toolbar-foreground: var(--foreground);
+  --panel: var(--secondary);
+  --workspace: var(--background);
+}
+
+.workspace-composer [data-slot="input-group"] { border-radius: 24px; box-shadow: var(--shadow-glass); background: var(--glass); backdrop-filter: blur(22px); }
+.workspace-composer textarea { min-height: 100px; padding: 20px; }
+.workspace-composer [data-slot="input-group-addon"] { padding: 12px 16px; }
+html { letter-spacing: 0; }
+main { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
 @layer base {
   * { border-color: var(--color-border); }
