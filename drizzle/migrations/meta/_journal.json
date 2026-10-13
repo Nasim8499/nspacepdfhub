@@ -1,20 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1791719436697,
-      "tag": "0000_baseline_studio_schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1791719444902,
-      "tag": "0001_baseline_studio_storage_policies",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
