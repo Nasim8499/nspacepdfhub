@@ -25,7 +25,7 @@ const tasks = [
   { icon: ListChecks, title: "Review a form", prompt: "Review this form for missing values and inconsistencies. Leave unknown fields as placeholders. Use only data I provide; do not invent official requirements." },
 ];
 
-export function DocumentWorkspace({ initialId }: { initialId?: string }) {
+export function DocumentWorkspace({ initialId, minimal }: { initialId?: string; minimal?: boolean }) {
   const { session, ready } = useSession();
   const [lib, setLib] = useState<LibraryItem[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -62,6 +62,15 @@ export function DocumentWorkspace({ initialId }: { initialId?: string }) {
     if (!threadId) setThreadId(crypto.randomUUID());
     const value = text; setText(""); await sendMessage({text: value}, {body: body()});
   }
+  if (minimal) return <div className="mx-auto flex h-full max-w-3xl flex-col px-4 pb-safe">
+    <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" aria-label="Upload documents" onChange={e => {if(e.target.files) void intake.upload(e.target.files); e.target.value = "";}} />
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">{messages.length > 0 && <Conversation className="h-full"><ConversationContent>{messages.map(m => <Message key={m.id} from={m.role}><MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">{m.parts.map((p,i) => p.type === "text" ? m.role === "user" ? <span key={i} className="whitespace-pre-wrap">{p.text}</span> : <MessageResponse key={i}>{p.text}</MessageResponse> : null)}</MessageContent></Message>)}{status === "submitted" && <Shimmer>Reading…</Shimmer>}</ConversationContent><ConversationScrollButton /></Conversation>}</div>
+    <div className="workspace-composer shrink-0 pb-3">
+      {picked.length > 0 && <div className="mb-2 flex flex-wrap gap-2">{lib.filter(f => picked.includes(f.id)).map(f => <div key={f.id} className="flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs"><span className="max-w-32 truncate">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setPicked(p => p.filter(x => x !== f.id))}><X size={12}/></button></div>)}</div>}
+      <PromptInput onSubmit={() => send()}><PromptInputTextarea value={text} onChange={e => setText(e.target.value)} placeholder="Ask anything about your documents…" /><PromptInputFooter><Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Upload files" disabled={intake.busy} onClick={() => input.current?.click()}><Plus size={18}/></Button><PromptInputSubmit status={status} onStop={stop} disabled={!busy && (!text.trim() || intake.busy || !ready)} className="ml-auto h-10 w-10 rounded-full" /></PromptInputFooter></PromptInput>
+      <UploadQueue queue={intake.queue} cancel={intake.cancel}/>
+    </div>
+  </div>;
   return <div className="mx-auto flex min-h-full max-w-5xl flex-col px-5 py-7 md:px-8 md:py-12" onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); void intake.upload(e.dataTransfer.files);}}>
     <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" aria-label="Upload documents" onChange={e => {if(e.target.files) void intake.upload(e.target.files); e.target.value = "";}} />
     <div className="mb-7 flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-success" /> Your private workspace</span><Button variant="ghost" size="sm" onClick={() => {stop(); setMessages([]); setThreadId(null); setText("");}}><Plus size={15} /> New chat</Button></div>

@@ -7,3 +7,5 @@
 - [ ] Server-side AI analysis with grounded attachments and recreation brief
 - [ ] Installable PWA with guarded offline shell
 - [ ] Verify desktop/mobile editing, AI and persistence; disclose provider limitations
+- [ ] PDF edit version history (view + restore previous versions)
+- [ ] AI structured summary of key info + action items for uploaded PDF

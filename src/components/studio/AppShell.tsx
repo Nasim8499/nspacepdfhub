@@ -15,6 +15,7 @@ const nav = [
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
+  if (path === "/") return <div className="fixed inset-0 overflow-hidden bg-background text-foreground pt-safe">{children}</div>;
   return (
     <div className="flex h-dvh bg-background text-foreground">
       <aside className="glass pt-safe z-30 hidden w-60 shrink-0 flex-col rounded-none border-y-0 border-l-0 md:flex">
