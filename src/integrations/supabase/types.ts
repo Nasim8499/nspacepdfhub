@@ -20,6 +20,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           reason: string
@@ -34,15 +35,16 @@ export type Database = {
       }
       studio_preferences: {
         Row: {
-          payload: Json
+          payload: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id?: string
         }
         Update: {
-          payload?: Json
+          payload?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -52,15 +54,16 @@ export type Database = {
           created_at: string
           id: string
           name: string
-          payload: Json
+          payload: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           name: string
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -68,7 +71,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
