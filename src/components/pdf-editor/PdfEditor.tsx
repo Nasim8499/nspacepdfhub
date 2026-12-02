@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { UploadCloud, Cloud, Loader2, MessagesSquare } from "lucide-react";
+import { UploadCloud, Cloud, Loader2, MessagesSquare, History, FileSearch } from "lucide-react";
 import { loadPdfjs } from "@/lib/pdf-editor/pdfjs";
 import { exportEditedPdf } from "@/lib/pdf-editor/export";
 import { loadSession, saveSession, clearSession } from "@/lib/pdf-editor/autosave";
+import { saveVersion, type PdfVersion } from "@/lib/pdf-editor/versions";
+import { HistoryDrawer } from "./HistoryDrawer";
+import { AnalysisPanel } from "@/components/studio/AnalysisPanel";
 import type { Annotation, PageState, Tool } from "@/lib/pdf-editor/types";
 import { Toolbar } from "./Toolbar";
 import { PageThumbnails } from "./PageThumbnails";
@@ -24,6 +27,10 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
   const [askOpen, setAskOpen] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const [historyKey, setHistoryKey] = useState(0);
+  const lastSnapshot = useRef<{ sig: string; at: number }>({ sig: "", at: 0 });
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const openFile = useCallback(async (file: File) => {
@@ -84,7 +91,17 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
     setSaveState("saving");
     const t = setTimeout(() => {
       saveSession({ fileName, bytes: pdfBytes, pages, current })
-        .then(() => { setSaveState("saved"); setSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })); })
+        .then(() => {
+          setSaveState("saved");
+          setSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+          // Snapshot a version when the edit signature changes, or at most once a minute for rotation/page moves.
+          const sig = pages.map((pg) => `${pg.originalIndex}:${pg.rotation}:${pg.annotations.length}`).join("|");
+          const now = Date.now();
+          if (sig !== lastSnapshot.current.sig || now - lastSnapshot.current.at > 60_000) {
+            lastSnapshot.current = { sig, at: now };
+            saveVersion({ fileName, pages, current }).then(() => setHistoryKey((k) => k + 1)).catch(() => {});
+          }
+        })
         .catch(() => setSaveState("error"));
     }, 600);
     return () => clearTimeout(t);
@@ -164,6 +181,23 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
 
   return (
     <div className="h-full min-h-0 flex flex-col bg-background text-foreground">
+      <AnalysisPanel
+        open={checklistOpen}
+        onClose={() => setChecklistOpen(false)}
+        fileName={fileName || "document.pdf"}
+        file={pdfBytes && fileName ? new File([pdfBytes], fileName, { type: "application/pdf" }) : null}
+      />
+      <HistoryDrawer
+        open={historyOpen}
+        refreshKey={historyKey}
+        onClose={() => setHistoryOpen(false)}
+        onRestore={(v: PdfVersion) => {
+          setPages(v.pages.map((pg) => ({ ...pg, annotations: pg.annotations.map((a) => ({ ...a })) })));
+          setCurrent(Math.min(v.current, v.pages.length - 1));
+          setHistoryOpen(false);
+          toast.success("Version restored", { description: `${v.label} · ${new Date(v.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` });
+        }}
+      />
       <input
         ref={fileInputRef}
         type="file"
@@ -189,7 +223,13 @@ export function PdfEditor({ initialFile }: { initialFile?: File | null } = {}) {
             {saveState === "saving" ? "Saving…" : saveState === "error" ? "Autosave failed — export to keep changes" : savedAt ? `All changes saved on this device · ${savedAt}` : "Autosave on"}
           </span>
           <button onClick={() => { void clearSession(); toast.success("Saved draft cleared"); }} className="hover:text-foreground">Discard draft</button>
-          <button onClick={() => setAskOpen((v) => !v)} className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition ${askOpen ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary hover:bg-primary/20"}`}>
+          <button onClick={() => setChecklistOpen(true)} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1 font-medium transition hover:bg-foreground/10">
+            <FileSearch size={13} /> Checklist
+          </button>
+          <button onClick={() => setHistoryOpen(true)} className="inline-flex items-center gap-1.5 rounded-full bg-foreground/5 px-3 py-1 font-medium transition hover:bg-foreground/10">
+            <History size={13} /> History
+          </button>
+          <button onClick={() => setAskOpen((v) => !v)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition ${askOpen ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary hover:bg-primary/20"}`}>
             <MessagesSquare size={13} /> Ask AI
           </button>
         </div>
