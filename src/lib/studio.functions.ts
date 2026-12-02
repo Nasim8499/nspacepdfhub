@@ -7,7 +7,7 @@ export const listProjects = createServerFn({ method: "GET" }).middleware([requir
   if (error) throw new Error(error.message); return data;
 });
 export const saveProject = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((data: { id: string; name: string; payload: Json }) => data).handler(async ({ data, context }) => {
-  const { error } = await context.supabase.from("studio_projects").upsert({ ...data, user_id: context.userId, updated_at: new Date().toISOString() });
+  const { error } = await context.supabase.from("studio_projects").upsert({ ...data, payload: (data.payload ?? {}) as NonNullable<typeof data.payload>, user_id: context.userId, updated_at: new Date().toISOString() });
   if (error) throw new Error(error.message); return { ok: true };
 });
 export const removeProject = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((data: { id: string }) => data).handler(async ({ data, context }) => {
