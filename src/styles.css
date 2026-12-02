@@ -147,3 +147,7 @@ main { scroll-behavior: smooth; }
 @utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 input, textarea, select { font-size: 16px !important; }
+
+/* Click-to-edit: hovering a word in the PDF text layer shows it is selectable. */
+[data-pdf-text] { transition: background-color 120ms ease, box-shadow 120ms ease; border-radius: 2px; }
+[data-pdf-text]:hover { background: color-mix(in oklab, var(--primary) 22%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent); }

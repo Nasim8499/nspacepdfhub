@@ -17,6 +17,7 @@ import { Message, MessageContent, MessageResponse, MessageActions, MessageAction
 import { Conversation, ConversationContent, ConversationScrollButton, messagesToMarkdown } from "@/components/ai-elements/conversation";
 import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
+import { HomeHub } from "./HomeHub";
 
 const tasks = [
   { icon: FileText, title: "Understand", prompt: "Summarize the attached documents. Cite filenames and page numbers. Highlight key details and uncertainties." },
@@ -64,7 +65,19 @@ export function DocumentWorkspace({ initialId, minimal }: { initialId?: string; 
   }
   if (minimal) return <div className="mx-auto flex h-full max-w-3xl flex-col px-4 pb-safe">
     <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" aria-label="Upload documents" onChange={e => {if(e.target.files) void intake.upload(e.target.files); e.target.value = "";}} />
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">{messages.length > 0 && <Conversation className="h-full"><ConversationContent>{messages.map(m => <Message key={m.id} from={m.role}><MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">{m.parts.map((p,i) => p.type === "text" ? m.role === "user" ? <span key={i} className="whitespace-pre-wrap">{p.text}</span> : <MessageResponse key={i}>{p.text}</MessageResponse> : null)}</MessageContent></Message>)}{status === "submitted" && <Shimmer>Reading…</Shimmer>}</ConversationContent><ConversationScrollButton /></Conversation>}</div>
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4" onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); if (e.dataTransfer.files?.length) void intake.upload(e.dataTransfer.files);}}>
+      {messages.length === 0 && !busy && (
+        <HomeHub
+          onPickFiles={() => input.current?.click()}
+          onDrop={(files) => void intake.upload(files)}
+          picked={lib.filter(f => picked.includes(f.id))}
+          onRemove={(id) => setPicked(p => p.filter(x => x !== id))}
+          onPrompt={(prompt) => setText(prompt)}
+          busy={intake.busy}
+        />
+      )}
+      {messages.length > 0 && <Conversation className="h-full"><ConversationContent>{messages.map(m => <Message key={m.id} from={m.role}><MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">{m.parts.map((p,i) => p.type === "text" ? m.role === "user" ? <span key={i} className="whitespace-pre-wrap">{p.text}</span> : <MessageResponse key={i}>{p.text}</MessageResponse> : null)}</MessageContent></Message>)}{status === "submitted" && <Shimmer>Reading…</Shimmer>}</ConversationContent><ConversationScrollButton /></Conversation>}
+    </div>
     <div className="workspace-composer shrink-0 pb-3">
       {picked.length > 0 && <div className="mb-2 flex flex-wrap gap-2">{lib.filter(f => picked.includes(f.id)).map(f => <div key={f.id} className="flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs"><span className="max-w-32 truncate">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setPicked(p => p.filter(x => x !== f.id))}><X size={12}/></button></div>)}</div>}
       <PromptInput onSubmit={() => send()}><PromptInputTextarea value={text} onChange={e => setText(e.target.value)} placeholder="Ask anything about your documents…" /><PromptInputFooter><Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Upload files" disabled={intake.busy} onClick={() => input.current?.click()}><Plus size={18}/></Button><PromptInputSubmit status={status} onStop={stop} disabled={!busy && (!text.trim() || intake.busy || !ready)} className="ml-auto h-10 w-10 rounded-full" /></PromptInputFooter></PromptInput>

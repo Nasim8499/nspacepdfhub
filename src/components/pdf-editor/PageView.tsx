@@ -42,6 +42,12 @@ export function PageView({
   const overlayRef = useRef<HTMLDivElement>(null);
   const [renderedSize, setRenderedSize] = useState({ w: 0, h: 0 });
   const [drag, setDrag] = useState<DragState>(null);
+  const [pill, setPill] = useState<{
+    text: string;
+    x: number; y: number;          // pill anchor in page pixels
+    norm: { x: number; y: number; w: number; h: number };
+    fontSizePt: number;
+  } | null>(null);
 
   // Render page + text layer whenever page/zoom/rotation changes.
   useEffect(() => {
@@ -107,6 +113,8 @@ export function PageView({
       if (renderTask) try { renderTask.cancel(); } catch (_) {}
     };
   }, [pdf, pageState.originalIndex, pageState.rotation, zoom]);
+
+  useEffect(() => { setPill(null); }, [tool, pageState.originalIndex, zoom]);
 
   // Convert screen coords (relative to overlay) → normalized un-rotated page coords.
   const screenToNorm = useCallback(
@@ -249,37 +257,63 @@ export function PageView({
     setDrag(null);
   }
 
-  // Click on text layer span → whiteout + editable text overlay preloaded with the word.
+  // Click a word → floating pill with Edit / Remove / Copy (Acrobat-style).
   function onTextClick(e: React.MouseEvent) {
-    if (tool !== "edit-text") return;
-    const target = e.target as HTMLElement;
-    if (!target.dataset.pdfText) return;
+    if (tool !== "edit-text" && tool !== "select") return;
+    const target = (e.target as HTMLElement).closest("[data-pdf-text]") as HTMLElement | null;
+    if (!target?.dataset.pdfText) return;
+    e.stopPropagation();
     const overlayRect = overlayRef.current!.getBoundingClientRect();
     const bb = target.getBoundingClientRect();
     const sx = bb.left - overlayRect.left;
     const sy = bb.top - overlayRect.top;
     const n1 = screenToNorm(sx, sy);
     const n2 = screenToNorm(sx + bb.width, sy + bb.height);
-    const nx = Math.min(n1.x, n2.x);
-    const ny = Math.min(n1.y, n2.y);
-    const nw = Math.abs(n2.x - n1.x);
-    const nh = Math.abs(n2.y - n1.y);
-    const whiteId = uid();
+    const norm = {
+      x: Math.min(n1.x, n2.x),
+      y: Math.min(n1.y, n2.y),
+      w: Math.abs(n2.x - n1.x),
+      h: Math.abs(n2.y - n1.y),
+    };
+    const fontSizePt = ((bb.height / (renderedSize.h || 1)) * pageState.height) || 12;
+    setPill({ text: target.dataset.pdfText, x: sx, y: sy, norm, fontSizePt });
+  }
+
+  function pillEdit() {
+    if (!pill) return;
+    const { norm, text, fontSizePt } = pill;
     onAddAnnotation({
-      id: whiteId, type: "whiteout",
-      x: nx - 0.002, y: ny - 0.002, w: nw + 0.004, h: nh + 0.004,
+      id: uid(), type: "whiteout",
+      x: norm.x - 0.002, y: norm.y - 0.002, w: norm.w + 0.004, h: norm.h + 0.004,
       color: "#ffffff",
     });
-    const fontSizePt = (bb.height / renderedSize.h) * pageState.height / (zoom > 0 ? 1 : 1);
     const textId = uid();
     onAddAnnotation({
       id: textId, type: "text",
-      x: nx, y: ny, w: nw + 0.02, h: nh + 0.005,
-      text: target.dataset.pdfText,
-      fontSize: fontSizePt || 12,
-      color: "#111111", bg: null,
+      x: norm.x, y: norm.y, w: norm.w + 0.02, h: norm.h + 0.005,
+      text, fontSize: fontSizePt, color: "#111111", bg: null,
     });
     onSelect(textId);
+    setPill(null);
+  }
+
+  function pillRemove() {
+    if (!pill) return;
+    const { norm } = pill;
+    const id = uid();
+    onAddAnnotation({
+      id, type: "whiteout",
+      x: norm.x - 0.002, y: norm.y - 0.002, w: norm.w + 0.004, h: norm.h + 0.004,
+      color: "#ffffff",
+    });
+    onSelect(id);
+    setPill(null);
+  }
+
+  async function pillCopy() {
+    if (!pill) return;
+    try { await navigator.clipboard.writeText(pill.text); } catch { /* clipboard blocked */ }
+    setPill(null);
   }
 
   // Cursor
@@ -298,7 +332,7 @@ export function PageView({
         ref={textLayerRef}
         onClick={onTextClick}
         className="absolute inset-0 overflow-hidden select-none"
-        style={{ pointerEvents: tool === "edit-text" ? "auto" : "none" }}
+        style={{ pointerEvents: tool === "edit-text" || tool === "select" ? "auto" : "none" }}
       />
       <div
         ref={overlayRef}
@@ -364,6 +398,19 @@ export function PageView({
           />
         )}
       </div>
+      {pill && (
+        <div
+          className="glass absolute z-30 flex items-center gap-1 rounded-full p-1 text-xs shadow-lg animate-in fade-in zoom-in-95 duration-150"
+          style={{ left: Math.max(4, Math.min(pill.x, (renderedSize.w || 0) - 190)), top: Math.max(4, pill.y - 46) }}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button onClick={pillEdit} className="rounded-full bg-primary px-3 py-1.5 font-medium text-primary-foreground transition active:scale-95">Edit text</button>
+          <button onClick={pillRemove} className="rounded-full px-3 py-1.5 font-medium text-foreground/80 transition hover:bg-foreground/10 active:scale-95">Remove</button>
+          <button onClick={() => void pillCopy()} className="rounded-full px-3 py-1.5 font-medium text-foreground/80 transition hover:bg-foreground/10 active:scale-95">Copy</button>
+          <button onClick={() => setPill(null)} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:bg-foreground/10">×</button>
+        </div>
+      )}
       <div className="absolute -top-6 left-0 text-xs text-muted-foreground">
         Page {pageIndex + 1}
       </div>
