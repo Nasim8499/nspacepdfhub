@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Home, PenLine, MessageSquare, Library, Wand2, Settings, ShieldCheck, FileStack, Menu, X, Search, CornerDownLeft } from "lucide-react";
+import { Home, PenLine, MessageSquare, Library, Wand2, Settings, ShieldCheck, FileStack, Menu, X, Search, CornerDownLeft, Upload, FolderOpen, Sparkles } from "lucide-react";
 import { searchStudio, type SearchPage } from "@/lib/studio-search";
 import { loadSkills } from "@/lib/studio-store";
 import type { SkillProfile } from "@/lib/studio-types";
@@ -61,65 +61,56 @@ function SidebarSearch({ onNavigate }: { onNavigate: (to: string) => void }) {
   );
 }
 
+const quickActions: Record<string, { to: string; label: string; icon: typeof Home }[]> = {
+  "/": [{ to: "/editor", label: "Upload a PDF", icon: Upload }, { to: "/library", label: "Open a document", icon: FolderOpen }],
+  "/editor": [{ to: "/library", label: "Open from library", icon: FolderOpen }, { to: "/chat", label: "Ask AI about a PDF", icon: Sparkles }],
+  "/chat": [{ to: "/editor", label: "Edit a PDF", icon: PenLine }, { to: "/skills", label: "Choose skills", icon: Wand2 }],
+  "/library": [{ to: "/editor", label: "Upload a PDF", icon: Upload }, { to: "/chat", label: "Analyse a document", icon: Sparkles }],
+  "/skills": [{ to: "/chat", label: "Try skills in AI agent", icon: Sparkles }],
+  "/settings": [{ to: "/capabilities", label: "See what works", icon: ShieldCheck }],
+  "/capabilities": [{ to: "/settings", label: "Set up providers", icon: Settings }],
+};
+
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const go = (to: string) => { void navigate({ to }); setOpen(false); };
-  if (path === "/") return <div className="fixed inset-0 overflow-hidden bg-background text-foreground pt-safe">
-    <button aria-label="Open menu" onClick={() => setOpen(true)} className="glass fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-40 grid h-11 w-11 place-items-center rounded-full active:scale-90 transition"><Menu size={19} /></button>
+  const key = Object.keys(quickActions).filter((k) => isActive(k)).sort((x, y) => y.length - x.length)[0] ?? "/";
+  const actions = quickActions[key] ?? [];
+  const current = [...nav, { to: "/capabilities", label: "Capabilities" }].find((n) => n.to === key);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  const isHome = path === "/";
+  return <div className={isHome ? "fixed inset-0 overflow-hidden bg-background text-foreground pt-safe" : "flex h-dvh flex-col bg-background text-foreground"}>
+    <button aria-label="Open menu" onClick={() => setOpen(true)} className="glass fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-40 grid h-11 w-11 place-items-center rounded-full shadow-glass transition active:scale-90"><Menu size={19} /></button>
     <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
-    <aside aria-label="Menu" className={`glass pt-safe fixed inset-y-0 left-0 z-50 flex w-72 flex-col rounded-none rounded-r-3xl transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
-      <div className="flex items-center justify-between px-5 py-5"><span className="flex items-center gap-2.5 font-semibold"><span className="grid h-9 w-9 place-items-center rounded-2xl bg-primary text-primary-foreground"><FileStack size={17} /></span>Studio</span><button aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-foreground/5"><X size={18} /></button></div>
+    <aside aria-label="Menu" className={`glass pt-safe fixed inset-y-0 left-0 z-50 flex w-[19rem] max-w-[85vw] flex-col rounded-none rounded-r-[2rem] shadow-glass transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <div className="flex items-center justify-between px-5 py-5"><span className="flex items-center gap-2.5 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-2xl bg-linear-to-br from-primary to-indigo-500 text-primary-foreground shadow-sm"><FileStack size={17} /></span>Studio</span><button aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-foreground/5 transition active:scale-90"><X size={18} /></button></div>
       <SidebarSearch onNavigate={go} />
-      <nav className="mt-2 flex flex-1 flex-col gap-1 px-3">
-        {[...nav, { to: "/capabilities", label: "Capabilities", icon: ShieldCheck } as const].map((n) => (
-          <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className={`flex min-h-[48px] items-center gap-3 rounded-2xl px-4 text-[15px] transition active:scale-[0.98] ${isActive(n.to) ? "bg-primary/10 font-medium text-primary" : "text-foreground/80 hover:bg-foreground/5"}`}><n.icon size={19} />{n.label}</Link>
-        ))}
-      </nav>
-      <div className="border-t p-3 pb-safe"><DbHealthBadge /></div>
-    </aside>
-    {children}
-  </div>;
-  return (
-    <div className="flex h-dvh bg-background text-foreground">
-      <aside className="glass pt-safe z-30 hidden w-60 shrink-0 flex-col rounded-none border-y-0 border-l-0 md:flex">
-        <Link to="/" className="flex items-center gap-2.5 px-5 py-5 font-semibold tracking-tight">
-          <span className="grid h-9 w-9 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm"><FileStack size={17} /></span>
-          <span className="leading-tight">Studio<span className="block text-[11px] font-normal text-muted-foreground">AI document agent</span></span>
-        </Link>
-        <SidebarSearch onNavigate={go} />
-        <nav className="mt-2 flex flex-1 flex-col gap-0.5 px-3">
-          {nav.map((n) => (
-            <Link key={n.to} to={n.to} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 active:scale-[0.98] ${isActive(n.to) ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}>
-              <n.icon size={17} />{n.label}
-            </Link>
+      <div className="flex-1 overflow-auto">
+        {actions.length > 0 && <div className="mt-4 px-3">
+          <p className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Quick actions{current ? ` · ${current.label}` : ""}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {actions.map((a) => <button key={a.label} onClick={() => go(a.to)} className="flex min-h-[64px] flex-col items-start justify-between gap-1 rounded-2xl bg-primary/[0.07] p-3 text-left text-[13px] font-medium text-primary transition active:scale-[0.97]"><a.icon size={17} />{a.label}</button>)}
+          </div>
+        </div>}
+        <p className="mt-4 px-5 pb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Pages</p>
+        <nav className="flex flex-col gap-1 px-3">
+          {[...nav, { to: "/capabilities", label: "Capabilities", icon: ShieldCheck } as const].map((n) => (
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className={`flex min-h-[48px] items-center gap-3 rounded-2xl px-4 text-[15px] transition active:scale-[0.98] ${isActive(n.to) ? "bg-primary/10 font-medium text-primary" : "text-foreground/80 hover:bg-foreground/5"}`}><n.icon size={19} />{n.label}</Link>
           ))}
         </nav>
-        <div className="space-y-1 border-t p-3">
-          <DbHealthBadge />
-          <Link to="/capabilities" className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs text-muted-foreground hover:bg-foreground/5"><ShieldCheck size={13} /> Capabilities</Link>
-        </div>
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass pt-safe z-30 flex shrink-0 items-center gap-2 rounded-none border-x-0 border-t-0 px-4 md:hidden">
-          <Link to="/" className="flex h-12 items-center gap-2 font-semibold"><span className="grid h-7 w-7 place-items-center rounded-xl bg-primary text-primary-foreground"><FileStack size={14} /></span>Studio</Link>
-          <div className="ml-auto w-40"><DbHealthBadge compact /></div>
-        </header>
-        <main className="min-h-0 flex-1 overflow-auto overscroll-contain pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
       </div>
-      <nav className="glass pb-safe fixed inset-x-3 bottom-3 z-40 rounded-3xl md:hidden">
-        <div className="grid grid-cols-6">
-          {nav.map((n) => (
-            <Link key={n.to} to={n.to} className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 py-2 text-[10px] transition active:scale-90 ${isActive(n.to) ? "text-primary" : "text-muted-foreground"}`}>
-              <n.icon size={19} />{n.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
-    </div>
-  );
+      <div className="border-t p-3 pb-safe"><DbHealthBadge /></div>
+    </aside>
+    {isHome ? children : <main className="min-h-0 flex-1 overflow-auto overscroll-contain pt-[calc(env(safe-area-inset-top)+68px)] pb-safe">{children}</main>}
+  </div>;
 }
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
