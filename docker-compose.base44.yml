@@ -1,0 +1,37 @@
+# Base44 development environment for Studio.
+# Runs the TanStack Start dev server from the bind-mounted source with hot reload.
+services:
+  web:
+    image: oven/bun:1
+    working_dir: /workspace
+    user: "0:0"
+    command:
+      - sh
+      - -ec
+      - bun install --frozen-lockfile && exec bun run dev --host 0.0.0.0 --port 3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ${BASE44_PROJECT_ROOT}:/workspace
+      - web_node_modules:/workspace/node_modules
+    env_file:
+      - ./.env
+      - /run/base44/app.env
+    environment:
+      - BASE44_PREVIEW_MODE
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
+      - NODE_ENV=development
+    restart: on-failure
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 240s
+
+volumes:
+  web_node_modules:

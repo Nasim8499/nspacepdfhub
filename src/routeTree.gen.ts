@@ -10,19 +10,34 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AskRouteImport } from './routes/ask'
+import { Route as AssistantsRouteImport } from './routes/assistants'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CapabilitiesRouteImport } from './routes/capabilities'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SkillsRouteImport } from './routes/skills'
+import { Route as ApiAskRouteImport } from './routes/api/ask'
 import { Route as ApiDocQaRouteImport } from './routes/api/doc-qa'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiStudioRouteImport } from './routes/api/studio'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AskRoute = AskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantsRoute = AssistantsRouteImport.update({
+  id: '/assistants',
+  path: '/assistants',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -38,6 +53,11 @@ const CapabilitiesRoute = CapabilitiesRouteImport.update({
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsentRoute = ConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorRoute = EditorRouteImport.update({
@@ -60,9 +80,19 @@ const SkillsRoute = SkillsRouteImport.update({
   path: '/skills',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAskRoute = ApiAskRouteImport.update({
+  id: '/api/ask',
+  path: '/api/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDocQaRoute = ApiDocQaRouteImport.update({
   id: '/api/doc-qa',
   path: '/api/doc-qa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioRoute = ApiStudioRouteImport.update({
@@ -73,90 +103,125 @@ const ApiStudioRoute = ApiStudioRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/assistants': typeof AssistantsRoute
   '/auth': typeof AuthRoute
   '/capabilities': typeof CapabilitiesRoute
   '/chat': typeof ChatRoute
+  '/consent': typeof ConsentRoute
   '/editor': typeof EditorRoute
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
   '/skills': typeof SkillsRoute
+  '/api/ask': typeof ApiAskRoute
   '/api/doc-qa': typeof ApiDocQaRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/studio': typeof ApiStudioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/assistants': typeof AssistantsRoute
   '/auth': typeof AuthRoute
   '/capabilities': typeof CapabilitiesRoute
   '/chat': typeof ChatRoute
+  '/consent': typeof ConsentRoute
   '/editor': typeof EditorRoute
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
   '/skills': typeof SkillsRoute
+  '/api/ask': typeof ApiAskRoute
   '/api/doc-qa': typeof ApiDocQaRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/studio': typeof ApiStudioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ask': typeof AskRoute
+  '/assistants': typeof AssistantsRoute
   '/auth': typeof AuthRoute
   '/capabilities': typeof CapabilitiesRoute
   '/chat': typeof ChatRoute
+  '/consent': typeof ConsentRoute
   '/editor': typeof EditorRoute
   '/library': typeof LibraryRoute
   '/settings': typeof SettingsRoute
   '/skills': typeof SkillsRoute
+  '/api/ask': typeof ApiAskRoute
   '/api/doc-qa': typeof ApiDocQaRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/studio': typeof ApiStudioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ask'
+    | '/assistants'
     | '/auth'
     | '/capabilities'
     | '/chat'
+    | '/consent'
     | '/editor'
     | '/library'
     | '/settings'
     | '/skills'
+    | '/api/ask'
     | '/api/doc-qa'
+    | '/api/mcp'
     | '/api/studio'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ask'
+    | '/assistants'
     | '/auth'
     | '/capabilities'
     | '/chat'
+    | '/consent'
     | '/editor'
     | '/library'
     | '/settings'
     | '/skills'
+    | '/api/ask'
     | '/api/doc-qa'
+    | '/api/mcp'
     | '/api/studio'
   id:
     | '__root__'
     | '/'
+    | '/ask'
+    | '/assistants'
     | '/auth'
     | '/capabilities'
     | '/chat'
+    | '/consent'
     | '/editor'
     | '/library'
     | '/settings'
     | '/skills'
+    | '/api/ask'
     | '/api/doc-qa'
+    | '/api/mcp'
     | '/api/studio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AskRoute: typeof AskRoute
+  AssistantsRoute: typeof AssistantsRoute
   AuthRoute: typeof AuthRoute
   CapabilitiesRoute: typeof CapabilitiesRoute
   ChatRoute: typeof ChatRoute
+  ConsentRoute: typeof ConsentRoute
   EditorRoute: typeof EditorRoute
   LibraryRoute: typeof LibraryRoute
   SettingsRoute: typeof SettingsRoute
   SkillsRoute: typeof SkillsRoute
+  ApiAskRoute: typeof ApiAskRoute
   ApiDocQaRoute: typeof ApiDocQaRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiStudioRoute: typeof ApiStudioRoute
 }
 
@@ -167,6 +232,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ask': {
+      id: '/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistants': {
+      id: '/assistants'
+      path: '/assistants'
+      fullPath: '/assistants'
+      preLoaderRoute: typeof AssistantsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -188,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consent': {
+      id: '/consent'
+      path: '/consent'
+      fullPath: '/consent'
+      preLoaderRoute: typeof ConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor': {
@@ -218,11 +304,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SkillsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ask': {
+      id: '/api/ask'
+      path: '/api/ask'
+      fullPath: '/api/ask'
+      preLoaderRoute: typeof ApiAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/doc-qa': {
       id: '/api/doc-qa'
       path: '/api/doc-qa'
       fullPath: '/api/doc-qa'
       preLoaderRoute: typeof ApiDocQaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/studio': {
@@ -237,14 +337,19 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AskRoute: AskRoute,
+  AssistantsRoute: AssistantsRoute,
   AuthRoute: AuthRoute,
   CapabilitiesRoute: CapabilitiesRoute,
   ChatRoute: ChatRoute,
+  ConsentRoute: ConsentRoute,
   EditorRoute: EditorRoute,
   LibraryRoute: LibraryRoute,
   SettingsRoute: SettingsRoute,
   SkillsRoute: SkillsRoute,
+  ApiAskRoute: ApiAskRoute,
   ApiDocQaRoute: ApiDocQaRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiStudioRoute: ApiStudioRoute,
 }
 export const routeTree = rootRouteImport

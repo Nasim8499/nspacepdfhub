@@ -1,6 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Home, PenLine, MessageSquare, Library, Wand2, Settings, ShieldCheck, FileStack, Menu, X, Search, CornerDownLeft, Upload, FolderOpen, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Home, PenLine, MessageSquare, Library, Wand2, Settings, ShieldCheck, Bot, Menu, X, Search, CornerDownLeft, Upload, FolderOpen, Sparkles } from "lucide-react";
+import { Logo } from "./Logo";
 import { searchStudio, type SearchPage } from "@/lib/studio-search";
 import { loadSkills } from "@/lib/studio-store";
 import type { SkillProfile } from "@/lib/studio-types";
@@ -10,8 +11,10 @@ const nav = [
   { to: "/", label: "Home", icon: Home },
   { to: "/editor", label: "Editor", icon: PenLine },
   { to: "/chat", label: "AI agent", icon: MessageSquare },
+  { to: "/ask", label: "Ask documents", icon: Sparkles },
   { to: "/library", label: "Library", icon: Library },
   { to: "/skills", label: "Skills", icon: Wand2 },
+  { to: "/assistants", label: "Assistants", icon: Bot },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -19,6 +22,7 @@ const nav = [
 const allPages: SearchPage[] = [
   ...nav.map((n) => ({ to: n.to, label: n.label })),
   { to: "/capabilities", label: "Capabilities" },
+  { to: "/consent", label: "Authorize an assistant" },
 ];
 
 function SidebarSearch({ onNavigate }: { onNavigate: (to: string) => void }) {
@@ -65,14 +69,18 @@ const quickActions: Record<string, { to: string; label: string; icon: typeof Hom
   "/": [{ to: "/editor", label: "Upload a PDF", icon: Upload }, { to: "/library", label: "Open a document", icon: FolderOpen }],
   "/editor": [{ to: "/library", label: "Open from library", icon: FolderOpen }, { to: "/chat", label: "Ask AI about a PDF", icon: Sparkles }],
   "/chat": [{ to: "/editor", label: "Edit a PDF", icon: PenLine }, { to: "/skills", label: "Choose skills", icon: Wand2 }],
+  "/ask": [{ to: "/library", label: "Add a document", icon: FolderOpen }, { to: "/assistants", label: "Manage assistants", icon: Bot }],
   "/library": [{ to: "/editor", label: "Upload a PDF", icon: Upload }, { to: "/chat", label: "Analyse a document", icon: Sparkles }],
   "/skills": [{ to: "/chat", label: "Try skills in AI agent", icon: Sparkles }],
+  "/assistants": [{ to: "/consent", label: "Connect an assistant", icon: Bot }, { to: "/settings", label: "Assistant settings", icon: Settings }],
+  "/consent": [{ to: "/assistants", label: "Back to assistants", icon: Bot }],
   "/settings": [{ to: "/capabilities", label: "See what works", icon: ShieldCheck }],
   "/capabilities": [{ to: "/settings", label: "Set up providers", icon: Settings }],
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const mainRef = useRef<HTMLElement | null>(null);
   const isActive = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -87,11 +95,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   const isHome = path === "/";
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || typeof el.animate !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate(
+      [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }],
+      { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    );
+  }, [path]);
   return <div className={isHome ? "fixed inset-0 overflow-hidden bg-background text-foreground pt-safe" : "flex h-dvh flex-col bg-background text-foreground"}>
     <button aria-label="Open menu" onClick={() => setOpen(true)} className="glass fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-40 grid h-11 w-11 place-items-center rounded-full shadow-glass transition active:scale-90"><Menu size={19} /></button>
     <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
     <aside aria-label="Menu" className={`glass pt-safe fixed inset-y-0 left-0 z-50 flex w-[19rem] max-w-[85vw] flex-col rounded-none rounded-r-[2rem] shadow-glass transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
-      <div className="flex items-center justify-between px-5 py-5"><span className="flex items-center gap-2.5 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-2xl bg-linear-to-br from-primary to-indigo-500 text-primary-foreground shadow-sm"><FileStack size={17} /></span>Studio</span><button aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-foreground/5 transition active:scale-90"><X size={18} /></button></div>
+      <div className="flex items-center justify-between px-5 py-5"><span className="flex items-center gap-2.5 font-semibold tracking-tight"><Logo size={36} className="rounded-2xl shadow-sm" />Studio</span><button aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full bg-foreground/5 transition active:scale-90"><X size={18} /></button></div>
       <SidebarSearch onNavigate={go} />
       <div className="flex-1 overflow-auto">
         {actions.length > 0 && <div className="mt-4 px-3">
@@ -109,7 +126,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <div className="border-t p-3 pb-safe"><DbHealthBadge /></div>
     </aside>
-    {isHome ? children : <main className="min-h-0 flex-1 overflow-auto overscroll-contain pt-[calc(env(safe-area-inset-top)+68px)] pb-safe">{children}</main>}
+    {isHome ? children : <main ref={mainRef} className="min-h-0 flex-1 overflow-auto overscroll-contain pt-[calc(env(safe-area-inset-top)+68px)] pb-safe">{children}</main>}
   </div>;
 }
 
