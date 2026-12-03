@@ -63,9 +63,9 @@ export function DocumentWorkspace({ initialId, minimal }: { initialId?: string; 
     if (!threadId) setThreadId(crypto.randomUUID());
     const value = text; setText(""); await sendMessage({text: value}, {body: body()});
   }
-  if (minimal) return <div className="mx-auto flex h-full max-w-3xl flex-col px-4 pb-safe">
+  if (minimal) return <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
     <input ref={input} type="file" multiple accept={ACCEPT} className="hidden" aria-label="Upload documents" onChange={e => {if(e.target.files) void intake.upload(e.target.files); e.target.value = "";}} />
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4" onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); if (e.dataTransfer.files?.length) void intake.upload(e.dataTransfer.files);}}>
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-0.5 pb-4 pt-16" onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); if (e.dataTransfer.files?.length) void intake.upload(e.dataTransfer.files);}}>
       {messages.length === 0 && !busy && (
         <HomeHub
           onPickFiles={() => input.current?.click()}
@@ -78,7 +78,7 @@ export function DocumentWorkspace({ initialId, minimal }: { initialId?: string; 
       )}
       {messages.length > 0 && <Conversation className="h-full"><ConversationContent>{messages.map(m => <Message key={m.id} from={m.role}><MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">{m.parts.map((p,i) => p.type === "text" ? m.role === "user" ? <span key={i} className="whitespace-pre-wrap">{p.text}</span> : <MessageResponse key={i}>{p.text}</MessageResponse> : null)}</MessageContent></Message>)}{status === "submitted" && <Shimmer>Reading…</Shimmer>}</ConversationContent><ConversationScrollButton /></Conversation>}
     </div>
-    <div className="workspace-composer shrink-0 pb-3">
+    <div className="workspace-composer shrink-0 pb-2">
       {picked.length > 0 && <div className="mb-2 flex flex-wrap gap-2">{lib.filter(f => picked.includes(f.id)).map(f => <div key={f.id} className="flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs"><span className="max-w-32 truncate">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setPicked(p => p.filter(x => x !== f.id))}><X size={12}/></button></div>)}</div>}
       <PromptInput onSubmit={() => send()}><PromptInputTextarea value={text} onChange={e => setText(e.target.value)} placeholder="Ask anything about your documents…" /><PromptInputFooter><Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Upload files" disabled={intake.busy} onClick={() => input.current?.click()}><Plus size={18}/></Button><PromptInputSubmit status={status} onStop={stop} disabled={!busy && (!text.trim() || intake.busy || !ready)} className="ml-auto h-10 w-10 rounded-full" /></PromptInputFooter></PromptInput>
       <UploadQueue queue={intake.queue} cancel={intake.cancel}/>

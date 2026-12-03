@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   const isHome = path === "/";
-  return <div className={isHome ? "fixed inset-0 overflow-hidden bg-background text-foreground pt-safe" : "flex h-dvh flex-col bg-background text-foreground"}>
+  return <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
     <button aria-label="Open menu" onClick={() => setOpen(true)} className="glass fixed left-4 top-[calc(env(safe-area-inset-top)+12px)] z-40 grid h-11 w-11 place-items-center rounded-full shadow-glass transition active:scale-90"><Menu size={19} /></button>
     <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
     <aside aria-label="Menu" className={`glass pt-safe fixed inset-y-0 left-0 z-50 flex w-[19rem] max-w-[85vw] flex-col rounded-none rounded-r-[2rem] shadow-glass transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? "translate-x-0" : "-translate-x-full"}`}>
